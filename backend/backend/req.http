@@ -1,0 +1,109 @@
+### REGISTER USER
+POST http://localhost:4000/auth/register
+Content-Type: application/json
+
+{
+ "username":"priya",
+ "email":"priya@gmail.com",
+ "password":"123456"
+}
+
+
+### LOGIN USER
+POST http://localhost:4000/auth/login
+Content-Type: application/json
+
+{
+ "email":"priya@gmail.com",
+ "password":"123456"
+}
+
+
+### CREATE WORKSPACE
+POST http://localhost:4000/workspace/create
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+ "name":"My Team Workspace"
+}
+
+
+### CREATE CHANNEL
+POST http://localhost:4000/channel/create
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+ "name":"general",
+ "workspaceId":"69b838eb6299707524663413"
+}
+
+
+### GET CHANNELS IN WORKSPACE
+GET http://localhost:4000/channel/workspace/69b838eb6299707524663413
+Authorization: Bearer YOUR_TOKEN
+
+
+### SEND CHANNEL MESSAGE
+POST http://localhost:4000/message/send
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+ "content":"Hello everyone",
+ "channelId":"69b7c39f6599563678049df2"
+}
+
+
+### GET CHANNEL MESSAGES
+GET http://localhost:4000/message/channel/69b7c39f6599563678049df2
+Authorization: Bearer YOUR_TOKEN
+
+
+### REPLY TO MESSAGE (THREAD)
+POST http://localhost:4000/message/reply
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+ "content":"Yes it's done",
+ "channelId":"69b7c39f6599563678049df2",
+ "parentMessageId":"69b7c512803f00769f8e19ad"
+}
+
+
+### GET THREAD REPLIES
+GET http://localhost:4000/message/thread/69b7c512803f00769f8e19ad
+Authorization: Bearer YOUR_TOKEN
+
+
+### EDIT MESSAGE
+PUT http://localhost:4000/message/edit/69b7c512803f00769f8e19ad
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+ "content":"Updated message"
+}
+
+
+### DELETE MESSAGE
+DELETE http://localhost:4000/message/delete/69b7c512803f00769f8e19ad
+Authorization: Bearer YOUR_TOKEN
+
+
+### SEND DIRECT MESSAGE
+POST http://localhost:4000/message/dm/send
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+ "receiverId":"69b78e3f87999b8d002f69bb",
+ "content":"Hello!"
+}
+
+
+### GET DIRECT MESSAGES
+GET http://localhost:4000/message/dm/69b78e3f87999b8d002f69bb
+Authorization: Bearer YOUR_TOKEN

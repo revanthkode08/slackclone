@@ -1,0 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 230 15% 14%;
+    --foreground: 220 10% 85%;
+
+    --card: 230 15% 12%;
+    --card-foreground: 220 10% 85%;
+
+    --popover: 230 15% 12%;
+    --popover-foreground: 220 10% 85%;
+
+    --primary: 260 80% 65%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 230 10% 20%;
+    --secondary-foreground: 220 10% 85%;
+
+    --muted: 230 10% 22%;
+    --muted-foreground: 220 8% 45%;
+
+    --accent: 260 80% 65%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 100% / 0.08;
+    --input: 0 0% 100% / 0.08;
+    --ring: 260 80% 65%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 230 15% 12%;
+    --sidebar-foreground: 220 8% 45%;
+    --sidebar-primary: 260 80% 65%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 260 80% 65% / 0.1;
+    --sidebar-accent-foreground: 260 70% 70%;
+    --sidebar-border: 0 0% 100% / 0.05;
+    --sidebar-ring: 260 80% 65%;
+
+    /* Custom tokens */
+    --echo-surface: 230 15% 14%;
+    --echo-surface-deep: 230 15% 12%;
+    --echo-surface-hover: 0 0% 100% / 0.02;
+    --echo-indigo: 260 80% 65%;
+    --echo-indigo-glow: 260 80% 70%;
+    --echo-emerald: 155 70% 50%;
+    --echo-text-primary: 0 0% 100%;
+    --echo-text-secondary: 220 10% 75%;
+    --echo-text-muted: 220 8% 45%;
+    --echo-text-timestamp: 220 8% 35%;
+    --echo-border-subtle: 0 0% 100% / 0.05;
+    --echo-border-medium: 0 0% 100% / 0.1;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(220 8% 25%);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(220 8% 35%);
+}
+
+/* Selection */
+::selection {
+  background: hsl(260 80% 65% / 0.3);
+}
