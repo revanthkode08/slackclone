@@ -31,7 +31,7 @@ interface ChatMessageProps {
 const AVATAR_GRADIENTS: Record<string, string> = {
   sarah_designer: "from-pink-500 to-rose-600",
   alex_backend: "from-cyan-500 to-blue-600",
-  revanthkode08: "from-indigo-500 to-purple-600",
+  pavan: "from-indigo-500 to-purple-600",
   mike_devops: "from-amber-500 to-orange-600",
   lisa_pm: "from-emerald-500 to-teal-600",
   default: "from-violet-500 to-fuchsia-600",
@@ -132,11 +132,10 @@ const ChatMessage = ({ message, onReact, onEdit, onDelete, currentUser }: ChatMe
               <button
                 key={i}
                 onClick={() => onReact(message.id, r.emoji)}
-                className={`px-2 py-0.5 rounded-full text-xs transition-colors ${
-                  r.reacted
+                className={`px-2 py-0.5 rounded-full text-xs transition-colors ${r.reacted
                     ? "bg-echo-indigo/20 border border-echo-indigo/40 text-echo-indigo"
                     : "bg-secondary border border-echo-border-subtle text-echo-text-muted hover:border-echo-border-medium"
-                }`}
+                  }`}
               >
                 {r.emoji} {r.count}
               </button>

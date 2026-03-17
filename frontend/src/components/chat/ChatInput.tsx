@@ -107,15 +107,14 @@ const ChatInput = ({ channelName, isDm = false, onSend }: ChatInputProps) => {
     }
   }, [showEmojiPicker, showMentionPicker]);
 
-  const USERS = ["sarah_designer", "alex_backend", "mike_devops", "lisa_pm", "revanthkode08"];
+  const USERS = ["sarah_designer", "alex_backend", "mike_devops", "lisa_pm", "pavan"];
   const placeholder = isDm ? `Message ${channelName}` : `Message #${channelName}`;
 
   return (
     <div className="px-5 pb-5 pt-1">
       <div
-        className={`bg-secondary border rounded-xl transition-colors ${
-          isFocused ? "border-echo-indigo/50" : "border-echo-border-medium"
-        }`}
+        className={`bg-secondary border rounded-xl transition-colors ${isFocused ? "border-echo-indigo/50" : "border-echo-border-medium"
+          }`}
       >
         {/* Formatting bar */}
         <div className="flex items-center gap-0.5 px-3 pt-2 text-echo-text-timestamp">
@@ -243,11 +242,10 @@ const ChatInput = ({ channelName, isDm = false, onSend }: ChatInputProps) => {
           <button
             onClick={handleSend}
             disabled={!content.trim() && pendingFiles.length === 0}
-            className={`p-2 rounded-lg transition-all ${
-              content.trim() || pendingFiles.length > 0
+            className={`p-2 rounded-lg transition-all ${content.trim() || pendingFiles.length > 0
                 ? "bg-echo-indigo text-primary-foreground hover:bg-echo-indigo-glow shadow-lg shadow-echo-indigo/20"
                 : "bg-secondary text-echo-text-timestamp cursor-not-allowed"
-            }`}
+              }`}
           >
             <Send size={14} />
           </button>

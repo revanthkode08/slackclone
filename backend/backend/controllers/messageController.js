@@ -1,200 +1,233 @@
 import { Message } from "../models/Message.js"
+import { Channel } from "../models/Channel.js"
+import { Workspace } from "../models/Workspace.js"
 
-export const sendMessage = async (req,res,next)=>{
+export const sendMessage = async (req, res, next) => {
 
- try{
+    try {
 
-  const {content, channelId} = req.body
+        const { content, channelId } = req.body
 
-  const message = new Message({
-   content,
-   sender:req.userId,
-   channel:channelId
-  })
+        // The frontend passes the channel name (e.g. "engineering")
+        // Let's find the actual channel document to get its ObjectId
+        let channel = await Channel.findOne({ name: channelId })
 
-  await message.save()
+        // If channel doesn't exist, create it so the message can be saved
+        if (!channel) {
+            let workspace = await Workspace.findOne();
+            if (!workspace) {
+                workspace = new Workspace({ name: "Default Workspace", owner: req.userId });
+                await workspace.save();
+            }
+            channel = new Channel({
+                name: channelId,
+                workspace: workspace._id,
+                createdBy: req.userId
+            })
+            await channel.save()
+        }
 
-  res.status(201).json({
-   message:"Message sent",
-   data:message
-  })
+        const message = new Message({
+            content,
+            sender: req.userId,
+            channel: channel._id
+        })
 
- }catch(err){
-  next(err)
- }
+        await message.save()
 
-}
+        const populatedMessage = await Message.findById(message._id).populate("sender", "username profilePic");
 
+        res.status(201).json({
+            message: "Message sent",
+            data: populatedMessage
+        })
 
-
-export const getChannelMessages = async (req,res,next)=>{
-
- try{
-
-  const {channelId} = req.params
-
-  const messages = await Message.find({channel:channelId})
-   .populate("sender","username")
-   .sort({createdAt:1})
-
-  res.json(messages)
-
- }catch(err){
-  next(err)
- }
-
-}
-
-
-
-
-export const replyToMessage = async (req,res,next)=>{
-
- try{
-
-  const {content, parentMessageId, channelId} = req.body
-
-  const reply = new Message({
-   content,
-   sender:req.userId,
-   channel:channelId,
-   parentMessage:parentMessageId
-  })
-
-  await reply.save()
-
-  res.status(201).json({
-   message:"Reply added",
-   data:reply
-  })
-
- }catch(err){
-  next(err)
- }
+    } catch (err) {
+        next(err)
+    }
 
 }
 
 
 
-export const getThreadReplies = async (req,res,next)=>{
+export const getChannelMessages = async (req, res, next) => {
 
- try{
+    try {
 
-  const {messageId} = req.params
+        const { channelId } = req.params
 
-  const replies = await Message.find({
-   parentMessage:messageId
-  })
-  .populate("sender","username")
-  .sort({createdAt:1})
+        // Find channel by name
+        const channel = await Channel.findOne({ name: channelId })
 
-  res.json(replies)
+        if (!channel) {
+            // Return empty array if channel hasn't been created yet
+            return res.json([])
+        }
 
- }catch(err){
-  next(err)
- }
+        const messages = await Message.find({ channel: channel._id })
+            .populate("sender", "username")
+            .sort({ createdAt: 1 })
+
+        res.json(messages)
+
+    } catch (err) {
+        next(err)
+    }
 
 }
 
 
-export const editMessage = async (req,res,next)=>{
- try{
 
-  const {messageId} = req.params
-  const {content} = req.body
 
-  const message = await Message.findById(messageId)
+export const replyToMessage = async (req, res, next) => {
 
-  if(!message){
-   return res.status(404).json({message:"Message not found"})
-  }
+    try {
 
-  if(message.sender.toString() !== req.userId){
-   return res.status(403).json({message:"Not allowed"})
-  }
+        const { content, parentMessageId, channelId } = req.body
 
-  message.content = content
-  await message.save()
+        const reply = new Message({
+            content,
+            sender: req.userId,
+            channel: channelId,
+            parentMessage: parentMessageId
+        })
 
-  res.json({message:"Message updated", data:message})
+        await reply.save()
 
- }catch(err){
-  next(err)
- }
+        res.status(201).json({
+            message: "Reply added",
+            data: reply
+        })
+
+    } catch (err) {
+        next(err)
+    }
+
 }
 
 
 
-export const deleteMessage = async (req,res,next)=>{
- try{
+export const getThreadReplies = async (req, res, next) => {
 
-  const {messageId} = req.params
+    try {
 
-  const message = await Message.findById(messageId)
+        const { messageId } = req.params
 
-  if(!message){
-   return res.status(404).json({message:"Message not found"})
-  }
+        const replies = await Message.find({
+            parentMessage: messageId
+        })
+            .populate("sender", "username")
+            .sort({ createdAt: 1 })
 
-  if(message.sender.toString() !== req.userId){
-   return res.status(403).json({message:"Not allowed"})
-  }
+        res.json(replies)
 
-  await Message.findByIdAndDelete(messageId)
+    } catch (err) {
+        next(err)
+    }
 
-  res.json({message:"Message deleted"})
+}
 
- }catch(err){
-  next(err)
- }
+
+export const editMessage = async (req, res, next) => {
+    try {
+
+        const { messageId } = req.params
+        const { content } = req.body
+
+        const message = await Message.findById(messageId)
+
+        if (!message) {
+            return res.status(404).json({ message: "Message not found" })
+        }
+
+        if (message.sender.toString() !== req.userId) {
+            return res.status(403).json({ message: "Not allowed" })
+        }
+
+        message.content = content
+        await message.save()
+
+        res.json({ message: "Message updated", data: message })
+
+    } catch (err) {
+        next(err)
+    }
 }
 
 
 
-export const sendDirectMessage = async (req,res,next)=>{
- try{
+export const deleteMessage = async (req, res, next) => {
+    try {
 
-  const {receiverId, content} = req.body
+        const { messageId } = req.params
 
-  const message = new Message({
-   content,
-   sender:req.userId,
-   receiver:receiverId
-  })
+        const message = await Message.findById(messageId)
 
-  await message.save()
+        if (!message) {
+            return res.status(404).json({ message: "Message not found" })
+        }
 
-  res.status(201).json({
-   message:"Direct message sent",
-   data:message
-  })
+        if (message.sender.toString() !== req.userId) {
+            return res.status(403).json({ message: "Not allowed" })
+        }
 
- }catch(err){
-  next(err)
- }
- console.log("BODY:", req.body);
+        await Message.findByIdAndDelete(messageId)
+
+        res.json({ message: "Message deleted" })
+
+    } catch (err) {
+        next(err)
+    }
 }
 
 
-export const getDirectMessages = async (req,res,next)=>{
- try{
 
-  const {userId} = req.params
-  const currentUser = req.userId
+export const sendDirectMessage = async (req, res, next) => {
+    try {
 
-  const messages = await Message.find({
-   $or:[
-    {sender:currentUser, receiver:userId},
-    {sender:userId, receiver:currentUser}
-   ]
-  })
-  .populate("sender","username")
-  .sort({createdAt:1})
+        const { receiverId, content } = req.body
 
-  res.json(messages)
+        const message = new Message({
+            content,
+            sender: req.userId,
+            receiver: receiverId
+        })
 
- }catch(err){
-  next(err)
- }
+        await message.save()
+
+        const populatedMessage = await Message.findById(message._id).populate("sender", "username profilePic");
+
+        res.status(201).json({
+            message: "Direct message sent",
+            data: populatedMessage
+        })
+
+    } catch (err) {
+        next(err)
+    }
+    console.log("BODY:", req.body);
+}
+
+
+export const getDirectMessages = async (req, res, next) => {
+    try {
+
+        const { userId } = req.params
+        const currentUser = req.userId
+
+        const messages = await Message.find({
+            $or: [
+                { sender: currentUser, receiver: userId },
+                { sender: userId, receiver: currentUser }
+            ]
+        })
+            .populate("sender", "username")
+            .sort({ createdAt: 1 })
+
+        res.json(messages)
+
+    } catch (err) {
+        next(err)
+    }
 }
 
