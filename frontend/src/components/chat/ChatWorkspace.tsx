@@ -9,12 +9,7 @@ import UserSearch from "./UserSearch";
 import API from "@/api/api";
 
 const CHANNELS = ["engineering", "design-crit", "infrastructure", "general", "random"];
-// const DMS = [
-//   { name: "sarah_designer", online: true },
-//   { name: "alex_backend", online: true },
-//   { name: "mike_devops", online: false },
-//   { name: "lisa_pm", online: true },
-// ];
+
 
 
 
